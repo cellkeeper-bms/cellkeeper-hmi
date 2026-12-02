@@ -48,10 +48,18 @@ void draw_control(Frame &f) {
     }
   }
   const int bw = (lw - 32 - gap) / 2;
+  const bool hv_uncalibrated = linked && m.hv_calibrated == 0;
   if (button(f, X0 + 16, Y0 + 92, bw, 150, "Run", "close the contactors", 0x1B5E3F, 0xFFFFFF, inactive)) {
-    ask_command(f.s, Command::RUN, "Close the contactors?",
-                "The BMS tests the contactors, precharges the output and connects the pack to the inverter.",
-                "Close the contactors", "close the contactors", false);
+    if (hv_uncalibrated) {
+      ask_command(f.s, Command::RUN, "HV is not calibrated. Run anyway?",
+                  "This board's pack, output and contactor voltages still use default values and can be a few "
+                  "percent off. Calibrate HV + current once first (on this page), then Run.",
+                  "Close the contactors anyway", "close the contactors", false);
+    } else {
+      ask_command(f.s, Command::RUN, "Close the contactors?",
+                  "The BMS tests the contactors, precharges the output and connects the pack to the inverter.",
+                  "Close the contactors", "close the contactors", false);
+    }
   }
   if (button(f, X0 + 16 + bw + gap, Y0 + 92, bw, 150, "Stop", "open the contactors", 0x7A2222, 0xFFFFFF, operating)) {
     ask_command(f.s, Command::STOP, "Open the contactors?",
@@ -64,26 +72,37 @@ void draw_control(Frame &f) {
   card(c, t, rx, Y0, rw, top_h);
   c.text(FONT_R14, rx + 16, Y0 + 12, "CALIBRATION", t.caption);
   const int cw = (rw - 32 - gap) / 2, ch = 96;
-  if (button(f, rx + 16, Y0 + 42, cw, ch, "Current sensor", "offline, long", 0, 0, inactive)) {
-    ask_command(f.s, Command::CALIBRATE_OFFLINE_LONG, "Calibrate the current sensor?",
-                "The long offline calibration of the current sensor. The contactors stay open while it runs.",
-                "Calibrate", "calibrate the current sensor", false);
+  // The long one is the full calibration: every HV voltage against the sum of the cells, the two
+  // contactor offsets and the current sensor's zero. The other two do part of it.
+  if (button(f, rx + 16, Y0 + 42, cw, ch, "HV + current", "offline, long", 0, 0, inactive)) {
+    ask_command(f.s, Command::CALIBRATE_OFFLINE_LONG, "Calibrate HV and current?",
+                "Closes the contactors and calibrates every HV voltage against the cell sum, and the current zero. "
+                "The inverter must not draw or charge. Once at first install: the BMS saves it.",
+                "Calibrate", "calibrate HV and current", false);
   }
-  if (button(f, rx + 16 + cw + gap, Y0 + 42, cw, ch, "Current sensor", "offline, short", 0, 0, inactive)) {
-    ask_command(f.s, Command::CALIBRATE_OFFLINE_SHORT, "Calibrate the current sensor?",
-                "The short offline calibration of the current sensor. The contactors stay open while it runs.",
-                "Calibrate", "calibrate the current sensor", false);
+  if (button(f, rx + 16 + cw + gap, Y0 + 42, cw, ch, "Battery V, current", "offline, short", 0, 0, inactive)) {
+    ask_command(f.s, Command::CALIBRATE_OFFLINE_SHORT, "Calibrate battery voltage and current?",
+                "Battery voltage and current zero, then the negative contactor alone. Needs the inverter connected "
+                "(switched off): with nothing on the output the BMS stops it. Not the full HV calibration.",
+                "Calibrate", "calibrate battery voltage and current", false);
   }
-  if (button(f, rx + 16, Y0 + 42 + ch + gap, cw, ch, "Current sensor", "online", 0, 0, inactive)) {
-    ask_command(f.s, Command::CALIBRATE_ONLINE, "Calibrate the current sensor?", "The online calibration of the current sensor.",
-                "Calibrate", "calibrate the current sensor", false);
+  if (button(f, rx + 16, Y0 + 42 + ch + gap, cw, ch, "Battery V, current", "online", 0, 0, inactive)) {
+    ask_command(f.s, Command::CALIBRATE_ONLINE, "Calibrate battery voltage and current?",
+                "With the contactors open: the battery voltage and the current sensor's zero. Not the full HV "
+                "calibration.",
+                "Calibrate", "calibrate battery voltage and current", false);
   }
   if (button(f, rx + 16 + cw + gap, Y0 + 42 + ch + gap, cw, ch, "Isolation", "zero", 0, 0, inactive)) {
     ask_command(f.s, Command::ISOLATION_ZERO, "Zero the isolation measurement?",
                 "Takes the present reading as zero. Do this only with nothing connected that could leak to the chassis.",
                 "Zero it", "zero the isolation measurement", false);
   }
-  c.text(FONT_R16, rx + 16, Y0 + 260, !linked || inactive ? "" : "Calibration works while the BMS is Inactive.", t.caption);
+  if (hv_uncalibrated) {
+    text_wrap(c, FONT_R16, rx + 16, Y0 + 254, rw - 32,
+              "HV not calibrated on this board. Run HV + current at least once when first installing.", t.warning, 2);
+  } else {
+    c.text(FONT_R16, rx + 16, Y0 + 260, !linked || inactive ? "" : "Calibration works while the BMS is Inactive.", t.caption);
+  }
 
   // ---- balance charge ----
   const int by = Y0 + top_h + gap, bh = Y1 - by;

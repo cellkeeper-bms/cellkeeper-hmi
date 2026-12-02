@@ -495,7 +495,49 @@ static void test_event_help_covers_every_event() {
   CHECK(ui1024::event_help("NOT_AN_EVENT")[0] == 0);
 }
 
+// The BMS's uptime only goes backwards across a restart
+static void test_bms_restarted() {
+  CHECK(!bms_restarted(0, 100));          // no reading before
+  CHECK(!bms_restarted(1000, 1000));
+  CHECK(!bms_restarted(1000, 1020));
+  CHECK(bms_restarted(1000, 999));
+  CHECK(bms_restarted(3200, 800));        // a restart within 5 s of the last boot
+  CHECK(bms_restarted(UINT64_MAX, 5));    // no wrap arithmetic
+  CHECK(!bms_restarted(5, UINT64_MAX));
+}
+
+static void test_version_check() {
+  VersionCheck v;
+  // Empty replies before any version read was sent: late answers to ordinary reads
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);
+  // A reply with other registers says nothing either
+  v.request_sent();
+  CHECK(v.reply(false, false) == VersionCheck::IGNORE);
+  // One empty reply per version read counts, and it takes two
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);  // same read: not counted again
+  v.request_sent();
+  CHECK(v.reply(false, true) == VersionCheck::OLD_FIRMWARE);
+  // The version answers it, whenever it comes
+  CHECK(v.reply(true, false) == VersionCheck::VERSION);
+
+  // After a restart: the reads split over several frames, one of them asking only for
+  // registers the BMS doesn't have yet, so its reply is empty; then the version reply
+  v.reset();
+  CHECK(v.reply(false, false) == VersionCheck::IGNORE);
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);
+  v.request_sent();
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);  // a stale empty reply, counted once
+  CHECK(v.reply(true, false) == VersionCheck::VERSION);
+  // The version reply resets the count
+  v.request_sent();
+  CHECK(v.reply(false, true) == VersionCheck::IGNORE);
+}
+
 int main() {
+  test_bms_restarted();
+  test_version_check();
   test_event_help_covers_every_event();
   test_crc();
   test_build_frame();

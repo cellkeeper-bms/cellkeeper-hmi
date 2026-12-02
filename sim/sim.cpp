@@ -56,7 +56,7 @@ static Step shot(const char *name) { return {Step::SHOT, name, 0}; }
 int main(int argc, char **argv) {
   const std::string out = argc > 1 ? argv[1] : "sim/out";
   const sim::Scenario scenarios[] = {sim::charging(),  sim::discharging(),      sim::idle(),
-                                     sim::precharge(), sim::lfp(),              sim::fault_with_cells(),
+                                     sim::precharge(), sim::lfp(),              sim::first_install(), sim::fault_with_cells(),
                                      sim::desk_fault(), sim::wrong_protocol(), sim::no_link()};
   int written = 0;
   auto save = [&](const std::string &name, const Canvas &canvas) {
@@ -107,6 +107,10 @@ int main(int argc, char **argv) {
        {page(Page::EVENTS), tap("BMB Read Error"), shot("1-detail"), tap("Close"), tap("How a fault happens"), shot("2-logic"),
         tap("‹  Active"), tap("All event types"), shot("3-all-types")}},
       {"registers", "charging", {page(Page::SETUP), section(2), tap("Raw registers"), shot("1-registers")}},
+      {"first-install", "first-install",
+       {page(Page::CONTROL), tap("Run, close the contactors"), shot("1-run-warning"), tap("Cancel"),
+        tap("HV + current, offline, long"), shot("2-calibrate-confirm"), tap("Cancel"),
+        tap("Battery V, current, offline, short"), shot("3-short-confirm")}},
       {"rail", "charging", {tap("Cells"), shot("1-cells"), tap("Home"), tap("All cells"), shot("2-cells-again")}},
   };
   FILE *report = fopen((out + "/stories.txt").c_str(), "w");

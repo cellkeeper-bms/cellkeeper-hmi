@@ -159,6 +159,7 @@ inline void healthy_pack(Model &m) {
   m.system_state = hmiui::SystemState::OPERATING;
   m.contactors_closed = true;
   m.contactor_state = 8;
+  m.hv_calibrated = 1;
   m.soc = 72.4f;
   m.soc_change_1h = 3.2f;
   fill_cells(m, 96, 3.912f, 14.0f);
@@ -373,6 +374,25 @@ inline Scenario lfp() {
   s.model.power = s.model.pack_voltage * s.model.current;
   s.model.link_voltage = s.model.pack_voltage - 0.1f;
   fill_history(s.model, s.model.soc, 13.67f, 58.0f);
+  return s;
+}
+
+// A pack just installed: cells read, the BMS Inactive with the contactors open, and the HV
+// readings never calibrated on this board
+inline Scenario first_install() {
+  Scenario s = lfp();
+  s.name = "first-install";
+  s.what = "new install: Inactive, contactors open, HV not calibrated";
+  Model &m = s.model;
+  m.system_state = hmiui::SystemState::INACTIVE;
+  m.contactors_closed = false;
+  m.contactor_state = 0;
+  m.contactor_state_text = "OPEN";
+  m.hv_calibrated = 0;
+  m.current = 0.0f;
+  m.power = 0.0f;
+  m.output_voltage = 0.0f;
+  m.link_voltage = 0.0f;
   return s;
 }
 

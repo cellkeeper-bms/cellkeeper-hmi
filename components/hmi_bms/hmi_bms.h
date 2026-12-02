@@ -229,6 +229,7 @@ class HMIBMS : public PollingComponent, public uart::UARTDevice {
 
   uint8_t address_{0x00};
   uint64_t serial_{0};
+  uint64_t last_bms_millis_{0};  // the BMS's uptime at its last reading, to notice a restart
   // Address assignment: last SET_DEVICE_ADDRESS sent, and whether address 1 was claimed
   uint32_t last_assign_ms_{0};
   bool address_claimed_{false};
@@ -242,6 +243,7 @@ class HMIBMS : public PollingComponent, public uart::UARTDevice {
   enum LinkState : uint8_t { LINK_CHECK_VERSION, LINK_LIST_REGISTERS, LINK_READY, LINK_INCOMPATIBLE };
   LinkState link_state_{LINK_CHECK_VERSION};
   uint32_t link_polls_{0};
+  protocol::VersionCheck version_check_;
   int bms_protocol_version_{-1};  // -1: the BMS answered without a version (older than this protocol)
   std::vector<protocol::RegisterInfo> bms_registers_;  // in increasing ID order, as the BMS lists them
   text_sensor::TextSensor *protocol_text_sensor_{nullptr};
