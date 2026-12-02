@@ -441,6 +441,21 @@ void HMIBMS::handle_read_registers_response_(const uint8_t *data, size_t length)
     return;
   }
 
+  // A BMS that restarted may run other firmware, with other registers: read its list again.
+  // Its uptime going backwards says so. (Address 0 in its announce doesn't: upstream firmware
+  // starts at address 1, so that check alone missed every restart.)
+  for (const auto &r : regs) {
+    if (r.id != HMI_REG_MILLIS || protocol::type_size(r.type) != 8) continue;
+    const uint64_t ms = protocol::get_u64(r.value);
+    const bool restarted = this->last_bms_millis_ != 0 && ms + 5000 < this->last_bms_millis_;
+    this->last_bms_millis_ = ms;
+    if (restarted) {
+      ESP_LOGI(TAG, "BMS restarted (uptime %llu ms): reading its registers again", (unsigned long long) ms);
+      this->start_link_check_();
+      return;
+    }
+  }
+
   float t_min = NAN, t_max = NAN, v_min = NAN, v_max = NAN;
   for (const auto &r : regs) {
     // Min/max for the deltas, whether or not their own sensors exist
@@ -605,6 +620,12 @@ void HMIBMS::poll_link_() {
 // The answer to the PROTOCOL_VERSION read. Firmware from before this protocol has no such
 // register and answers without it.
 void HMIBMS::handle_version_reply_(const std::vector<protocol::RegisterValue> &regs) {
+  // Older firmware answers the version read with no registers at all. A reply that has others
+  // but not the version is a late answer to an ordinary read (from just before a restart was
+  // noticed): it says nothing about the protocol.
+  bool has_version = false;
+  for (const auto &r : regs) has_version |= r.id == HMI_REG_PROTOCOL_VERSION;
+  if (!has_version && !regs.empty()) return;
   int version = -1;
   for (const auto &r : regs) {
     double v;

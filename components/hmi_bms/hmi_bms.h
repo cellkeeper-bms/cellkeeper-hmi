@@ -229,6 +229,7 @@ class HMIBMS : public PollingComponent, public uart::UARTDevice {
 
   uint8_t address_{0x00};
   uint64_t serial_{0};
+  uint64_t last_bms_millis_{0};  // the BMS's uptime at its last reading, to notice a restart
   // Address assignment: last SET_DEVICE_ADDRESS sent, and whether address 1 was claimed
   uint32_t last_assign_ms_{0};
   bool address_claimed_{false};
