@@ -243,6 +243,7 @@ class HMIBMS : public PollingComponent, public uart::UARTDevice {
   enum LinkState : uint8_t { LINK_CHECK_VERSION, LINK_LIST_REGISTERS, LINK_READY, LINK_INCOMPATIBLE };
   LinkState link_state_{LINK_CHECK_VERSION};
   uint32_t link_polls_{0};
+  protocol::VersionCheck version_check_;
   int bms_protocol_version_{-1};  // -1: the BMS answered without a version (older than this protocol)
   std::vector<protocol::RegisterInfo> bms_registers_;  // in increasing ID order, as the BMS lists them
   text_sensor::TextSensor *protocol_text_sensor_{nullptr};

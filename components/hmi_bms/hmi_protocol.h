@@ -173,6 +173,42 @@ static const uint16_t EVENTS_PER_FULL_REPLY = 11;
 // A READ_EVENTS_RESPONSE payload: header fields and the records that fit in it
 bool parse_events(const uint8_t *payload, size_t len, uint16_t &next_index, std::vector<EventRecord> &out);
 
+// Whether the BMS's uptime (HMI_REG_MILLIS) says it restarted since the last reading: it
+// only goes backwards across a restart. last_ms 0 means there was no reading yet.
+inline bool bms_restarted(uint64_t last_ms, uint64_t ms) { return last_ms != 0 && ms < last_ms; }
+
+// While the link is checked, what a READ_REGISTERS reply says about the BMS's protocol.
+// A reply with the version register answers it. Firmware from before the protocol answers
+// the version read with no registers at all; but so does an ordinary read of registers the
+// BMS doesn't have yet (just after a restart), or a write, and replies to reads sent before
+// the check started can still arrive. So an empty reply only counts once a version read has
+// been sent, at most once per version read, and it takes two before the BMS is called old.
+class VersionCheck {
+ public:
+  enum Verdict : uint8_t { IGNORE, VERSION, OLD_FIRMWARE };
+  void reset() {
+    requests_ = 0;
+    empty_for_request_ = 0;
+    empty_replies_ = 0;
+  }
+  void request_sent() { requests_++; }
+  Verdict reply(bool has_version, bool empty) {
+    if (has_version) {
+      empty_replies_ = 0;
+      return VERSION;
+    }
+    if (!empty || requests_ == 0 || empty_for_request_ == requests_) return IGNORE;
+    empty_for_request_ = requests_;
+    if (++empty_replies_ < 2) return IGNORE;
+    return OLD_FIRMWARE;
+  }
+
+ protected:
+  uint32_t requests_{0};
+  uint32_t empty_for_request_{0};
+  uint8_t empty_replies_{0};
+};
+
 }  // namespace protocol
 }  // namespace hmi_bms
 }  // namespace esphome
