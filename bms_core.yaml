@@ -248,6 +248,11 @@ sensor:
     calibration_state:
       name: "Calibration State"
       entity_category: diagnostic
+    # 0/1 from the BMS; "HV Calibrated" below is what Home Assistant shows
+    hv_calibrated:
+      id: hv_calibrated_raw
+      name: "HV Calibrated Raw"
+      internal: true
     uart0_packets_received:
       name: "UART0 Packets Received"
       entity_category: diagnostic
@@ -1323,3 +1328,16 @@ number:
     set_action:
       - lambda: |-
           id(hub).set_log_update_interval((uint32_t)(x * 1000));
+
+# Whether the BMS has a saved calibration for every HV voltage channel: the long offline
+# calibration ("Calibrate", system request 3) sets it, once per board. Unknown with a BMS
+# firmware that doesn't have the register.
+binary_sensor:
+  - platform: template
+    id: hv_calibrated
+    name: "HV Calibrated"
+    icon: mdi:tune-vertical
+    lambda: |-
+      const float v = id(hv_calibrated_raw).state;
+      if (std::isnan(v)) return {};
+      return v > 0.5f;
