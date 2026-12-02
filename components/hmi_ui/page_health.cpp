@@ -111,8 +111,11 @@ void draw_health(Frame &f) {
   const bool linked = m.link == Link::OK;
   row(c, t, rx + 16, by + 44, rw - 32, "Display to BMS", linked ? "OK, protocol 2" : "no answer", linked ? t.good : t.warning);
   row(c, t, rx + 16, by + 80, rw - 32, "BMS board", m.board_revision[0] ? m.board_revision : "--");
-  row(c, t, rx + 16, by + 116, rw - 32, "Inverter", std::isnan(m.inverter_soc) ? "not seen on CAN" : "talking on CAN",
-      std::isnan(m.inverter_soc) ? t.caption : t.good);
+  // The protocol has no "inverter heard" value: inverter_soc is what the BMS sends to the
+  // inverter, and it sends it whether one is listening or not. So show that, and claim nothing
+  // about the inverter itself.
+  row(c, t, rx + 16, by + 116, rw - 32, "To the inverter",
+      std::isnan(m.inverter_soc) ? "--" : fmt("SoC %.0f %% (link not reported)", (double) m.inverter_soc), t.caption);
   row(c, t, rx + 16, by + 152, rw - 32, "Wi-Fi", m.wifi_ssid[0] ? fmt("%s, %d dBm", m.wifi_ssid, m.wifi_rssi) : "not connected");
   row(c, t, rx + 16, by + 188, rw - 32, "Running for: BMS / display",
       fmt("%s / %s", m.bms_uptime_s ? uptime_text(m.bms_uptime_s) : "--", uptime_text(m.hmi_uptime_s)));
