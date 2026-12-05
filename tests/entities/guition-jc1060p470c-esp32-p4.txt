@@ -411,6 +411,7 @@ text_sensor | Event Warning Cell Voltage Glitch |  |  |  |
 text_sensor | Event Warning Cell Voltage High |  |  |  |
 text_sensor | Event Warning Cell Voltage Low |  |  |  |
 text_sensor | Event Warning Cell Voltages Stale |  |  |  |
+text_sensor | Event Warning Close Held By Supervisor |  |  |  |
 text_sensor | Event Warning Ctr Supply High |  |  |  |
 text_sensor | Event Warning Current Stale |  |  |  |
 text_sensor | Event Warning Fuse Voltage Drop High |  |  |  |
@@ -418,7 +419,6 @@ text_sensor | Event Warning Isolation Low |  |  |  |
 text_sensor | Event Warning Link Voltage Mismatch |  |  |  |
 text_sensor | Event Warning Loop Overrun |  |  |  |
 text_sensor | Event Warning Soft Charge Exceeded |  |  |  |
-text_sensor | Event Warning Supervisor Not Enabled |  |  |  |
 text_sensor | Event Warning Supply Voltage Stale |  |  |  |
 text_sensor | HMI Firmware |  |  |  |
 text_sensor | Last Event Text |  |  |  |

@@ -1093,7 +1093,7 @@ text_sensor:
     error_absent_channel_voltage: { name: "Event Critical Absent Channel Voltage" }
     error_isolation_low: { name: "Event Warning Isolation Low" }
     error_board_mismatch: { name: "Event Fatal Board Mismatch" }
-    error_supervisor_not_enabled: { name: "Event Warning Supervisor Not Enabled" }
+    error_close_held_by_supervisor: { name: "Event Warning Close Held By Supervisor" }
     error_supervisor_disabled_contactors: { name: "Event Fatal Supervisor Disabled Contactors" }
 
   - platform: template
