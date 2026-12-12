@@ -108,6 +108,7 @@ CONF_OVERCURRENT_DISCHARGE_BUFFER = "overcurrent_discharge_buffer"
 CONF_SOFT_CHARGE_BUFFER = "soft_charge_buffer"
 CONF_BALANCING_STATE = "balancing_state"
 CONF_CALIBRATION_STATE = "calibration_state"
+CONF_HV_CALIBRATED = "hv_calibrated"
 # The BMS's serial and CAN counters since it started: key -> register name
 COUNTERS = {
     "uart0_packets_received": "UART0_PACKETS_RECEIVED",
@@ -303,7 +304,7 @@ CONFIG_SCHEMA = cv.Schema({
     },
     **{
         cv.Optional(key): sensor.sensor_schema(accuracy_decimals=0)
-        for key in (CONF_BALANCING_STATE, CONF_CALIBRATION_STATE)
+        for key in (CONF_BALANCING_STATE, CONF_CALIBRATION_STATE, CONF_HV_CALIBRATED)
     },
     **{
         cv.Optional(key): sensor.sensor_schema(accuracy_decimals=0, state_class="total_increasing")
@@ -630,6 +631,8 @@ REGISTER_SENSORS = {
     # the sensors stay unknown.
     CONF_BALANCING_STATE: ("BALANCING_STATE", 1.0, POLL_SLOW),
     CONF_CALIBRATION_STATE: ("CALIBRATION_STATE", 1.0, POLL_SLOW),
+    # 1 once the long offline calibration has set every HV voltage channel (saved on the BMS)
+    CONF_HV_CALIBRATED: ("HV_CALIBRATED", 1.0, POLL_SLOW),
     CONF_OVERCURRENT_CHARGE_BUFFER: ("OVERCURRENT_CHARGE_BUFFER", 1.0, POLL_SLOW),
     CONF_OVERCURRENT_DISCHARGE_BUFFER: ("OVERCURRENT_DISCHARGE_BUFFER", 1.0, POLL_SLOW),
     CONF_SOFT_CHARGE_BUFFER: ("SOFT_CHARGE_BUFFER", 1.0, POLL_SLOW),

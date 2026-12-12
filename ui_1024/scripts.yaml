@@ -252,9 +252,9 @@ script:
           switch (cmd) {
             case 1:  title = "RUN the BMS?"; text = "Transition to Operating: the contactors will close."; break;
             case 2:  title = "STOP the BMS?"; text = "Transition to Inactive: the contactors will open and the inverter loses the battery."; break;
-            case 3:  title = "Calibrate offline (long)?"; text = "Offline current-sensor calibration, long version. Open the contactors first."; break;
-            case 4:  title = "Calibrate offline (short)?"; text = "Offline current-sensor calibration, short version. Open the contactors first."; break;
-            case 5:  title = "Calibrate online?"; text = "Online current-sensor calibration while running."; break;
+            case 3:  title = "Calibrate HV and current?"; text = "Closes the contactors and calibrates every HV voltage against the cell sum, and the current zero. Inverter not drawing. Once at first install: the values are saved."; break;
+            case 4:  title = "Calibrate battery V and current?"; text = "Battery voltage, current zero and the negative contactor. Needs the inverter connected (off). Not the full HV calibration."; break;
+            case 5:  title = "Calibrate battery V and current?"; text = "Battery voltage and current zero with the contactors open. Not the full HV calibration."; break;
             case 10: title = "Calibrate isolation zero?"; text = "Sets the isolation monitor's zero. Only with a healthy, isolated pack."; break;
             case 11: title = "Forget the Wi-Fi network?"; text = "Clears a network set up on this screen and reboots. The HMI then uses the network built into its firmware (or its setup access point)."; break;
             case 12: title = "Reboot the HMI?"; text = "Restarts this display. The BMS keeps running."; break;

@@ -100,11 +100,23 @@ static void test_commands_follow_the_bms_state() {
   Driver idle = on_page(s, Page::CONTROL);
   CHECK(idle.shows("Run, close the contactors"));
   CHECK(!idle.shows("Stop, open the contactors"));
-  CHECK(idle.tap("Current sensor, offline, long"));
+  CHECK(idle.tap("HV + current, offline, long"));
   idle.tap("Calibrate");
   idle.type("1234");
   idle.tap("OK");
   CHECK(idle.actions.did("command CALIBRATE_OFFLINE_LONG"));
+  // A calibrated BMS: Run asks the plain question
+  Driver calibrated = on_page(s, Page::CONTROL);
+  CHECK(calibrated.tap("Run, close the contactors"));
+  CHECK(calibrated.shows("Close the contactors"));
+  CHECK(!calibrated.shows("Close the contactors anyway"));
+  // HV never calibrated: Run warns first, and still runs if asked to
+  Driver fresh = on_page(sim::first_install(), Page::CONTROL);
+  CHECK(fresh.tap("Run, close the contactors"));
+  CHECK(fresh.tap("Close the contactors anyway"));
+  fresh.type("1234");
+  fresh.tap("OK");
+  CHECK(fresh.actions.did("command RUN"));
   // FAULT: neither
   Driver fault = on_page(sim::desk_fault(), Page::CONTROL);
   CHECK(!fault.shows("Run, close the contactors"));
@@ -366,7 +378,7 @@ static void test_event_list_scrolls() {
 
 static void test_everything_draws() {
   const sim::Scenario all[] = {sim::charging(),  sim::discharging(),      sim::idle(),
-                               sim::precharge(), sim::lfp(),              sim::fault_with_cells(),
+                               sim::precharge(), sim::lfp(),              sim::first_install(), sim::fault_with_cells(),
                                sim::desk_fault(), sim::wrong_protocol(), sim::no_link()};
   for (const auto &s : all) {
     for (int p = 0; p < (int) Page::COUNT; p++) {

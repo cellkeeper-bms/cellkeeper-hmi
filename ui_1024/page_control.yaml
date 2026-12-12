@@ -101,7 +101,7 @@ lvgl:
                   y: 32
                   width: 248
                   height: 80
-                  widgets: [{label: {text: "Current sensor\noffline, long", align: CENTER, text_align: CENTER, text_font: font_roboto_20}}]
+                  widgets: [{label: {text: "HV + current\noffline, long", align: CENTER, text_align: CENTER, text_font: font_roboto_20}}]
                   on_click: [{script.execute: {id: confirm_open, cmd: 3}}]
               - button:
                   styles: st_cmd_btn
@@ -109,7 +109,7 @@ lvgl:
                   y: 32
                   width: 248
                   height: 80
-                  widgets: [{label: {text: "Current sensor\noffline, short", align: CENTER, text_align: CENTER, text_font: font_roboto_20}}]
+                  widgets: [{label: {text: "Battery V, current\noffline, short", align: CENTER, text_align: CENTER, text_font: font_roboto_20}}]
                   on_click: [{script.execute: {id: confirm_open, cmd: 4}}]
               - button:
                   styles: st_cmd_btn
@@ -117,7 +117,7 @@ lvgl:
                   y: 120
                   width: 248
                   height: 80
-                  widgets: [{label: {text: "Current sensor\nonline", align: CENTER, text_align: CENTER, text_font: font_roboto_20}}]
+                  widgets: [{label: {text: "Battery V, current\nonline", align: CENTER, text_align: CENTER, text_font: font_roboto_20}}]
                   on_click: [{script.execute: {id: confirm_open, cmd: 5}}]
               - button:
                   styles: st_cmd_btn

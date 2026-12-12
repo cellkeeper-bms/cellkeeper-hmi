@@ -74,6 +74,9 @@ struct Model {
   bool precharging = false;         // the output is being charged up through the precharge resistor
   const char *contactor_state_text = "";  // the firmware's name for the contactor state
   float link_voltage = NAN;         // V, between the contactors
+  // Whether the BMS has a saved calibration for every HV voltage channel (the long offline
+  // calibration). -1 = not known (a BMS without the register), 0 = no, 1 = yes.
+  int8_t hv_calibrated = -1;
   float contactor_pos_v = NAN, contactor_neg_v = NAN;  // V across each contactor
 
   // Pack
