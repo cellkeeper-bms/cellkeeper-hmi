@@ -12,6 +12,7 @@
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
+#include "esphome/core/version.h"
 
 #include <esp_http_server.h>
 #include <esp_lcd_mipi_dsi.h>
@@ -227,8 +228,15 @@ void HmiUi::draw_frame_(uint32_t now) {
 
 void HmiUi::send_rows_(int y0, int y1) {
   // The frame is RGB565 in this chip's byte order, which is what the panel's buffer holds
+  // ESPHome 2026.11 dropped the colour order from draw_pixels_at(). The old form still compiles but falls
+  // back to per-pixel writes (on mipi_dsi they wait for update() and never reach the panel).
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  this->display_->draw_pixels_at(0, y0, SCREEN_W, y1 - y0, (const uint8_t *) (this->frame_ + (size_t) y0 * SCREEN_W),
+                                 display::COLOR_BITNESS_565, false, 0, 0, 0);
+#else
   this->display_->draw_pixels_at(0, y0, SCREEN_W, y1 - y0, (const uint8_t *) (this->frame_ + (size_t) y0 * SCREEN_W),
                                  display::COLOR_ORDER_RGB, display::COLOR_BITNESS_565, false, 0, 0, 0);
+#endif
   this->rows_sent_ += y1 - y0;
 }
 
